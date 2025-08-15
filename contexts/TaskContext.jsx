@@ -26,20 +26,12 @@ export const TaskContextProvider = ({ children }) => {
     });
   };
 
-  const finishTask = (task) => {
-    setTasks((prevTasks) => {
-      return [
-        ...prevTasks.map((t) => {
-          return t.id === task.id
-            ? {
-              ...task,
-              done: !task.done,
-            }
-            : t;
-        }),
-      ];
-    });
-  };
+const finishTask = (updatedTask) => {
+  setTasks((prevTasks) =>
+    prevTasks.map((t) => (t.id === updatedTask.id ? updatedTask : t))
+  );
+};
+
 
   const clearTasks = () => {
     setTasks([]);

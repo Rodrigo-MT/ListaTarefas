@@ -7,6 +7,7 @@ import { useNavigation } from "@react-navigation/native";
 
 export default function TaskRegister() {
   const [task, setTask] = useState("");
+  const [desc, setDesc] = useState("");
   const tasksContext = useTaskContext();
   const navigation = useNavigation();
 
@@ -14,10 +15,17 @@ export default function TaskRegister() {
     setTask(task);
   };
 
+  const onChangeDescHandler = (desc) => {
+    setDesc(desc);
+  };
+
   const onPressHandler = () => {
     tasksContext.addTask({
       id: new Date().toISOString(),
-      description: task,
+      name: task,
+      description: desc,
+      data_cad: new Date(),
+      data_conc: null,
       done: false,
     });
     setTask("");
@@ -32,6 +40,12 @@ export default function TaskRegister() {
         value={task}
         onChangeText={onChangeTextHandler}
         placeholder="Digite sua tarefa aqui"
+      />
+      <TextInput
+        style={styles.taskInput}
+        value={desc}
+        onChangeText={onChangeDescHandler}
+        placeholder="Digite a descrição da tarefa aqui"
       />
       <View style={globalStyles.taskItemButtons}>
         <PButton icon="plus" mode="contained" onPress={onPressHandler}>

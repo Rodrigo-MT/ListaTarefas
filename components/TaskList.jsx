@@ -1,7 +1,6 @@
-import { View, ScrollView, Text, StyleSheet } from "react-native";
+import { View, ScrollView, Text, StyleSheet, Pressable } from "react-native";
 import { useTaskContext } from "../contexts/TaskContext";
 import { Button as PButton } from "react-native-paper";
-
 import { globalStyles } from "../styles/globalStyles.jsx";
 import { useNavigation } from "@react-navigation/native";
 
@@ -9,9 +8,18 @@ export default function TaskList() {
   const navigation = useNavigation();
   const tasksContext = useTaskContext();
 
-  const onClickTaskHandler = (task) => {
-    tasksContext.finishTask(task);
+const onClickTaskHandler = (task) => {
+  const isCompleting = !task.done;
+
+  const updatedTask = {
+    ...task,
+    done: isCompleting,
+    data_conc: isCompleting ? new Date() : null,
   };
+
+  tasksContext.finishTask(updatedTask);
+};
+
 
   const onRemoveTaskHandler = (task) => {
     tasksContext.removeTask(task);
@@ -35,23 +43,30 @@ export default function TaskList() {
         <ScrollView>
           {tasksContext.tasks.map((task) => {
             return (
-              <View style={styles.taskItem(task)} key={task.id}>
-                <Text style={styles.taskItemText(task)}> {task.description}</Text>
-                <View style={globalStyles.taskItemButtons}>
-                  <PButton
-                    mode="contained-tonal"
-                    onPress={() => onClickTaskHandler(task)}
-                  >
-                    {task.done ? "Para fazer" : "Concluir"}
-                  </PButton>
-                  <PButton
-                    mode="contained-tonal"
-                    onPress={() => onRemoveTaskHandler(task)}
-                  >
-                    Remover
-                  </PButton>
+              <Pressable
+                key={task.id}
+                onPress={() => navigation.navigate('TaskDetails', { id: task.id })}
+                title="Ir a detalhes da tarefa"
+              >
+                <View style={styles.taskItem(task)}>
+                  <Text style={styles.taskItemText(task)}>{task.name}</Text>
+                  <Text style={styles.taskItemText(task)}>Descrição: {task.description}</Text>
+                  <View style={globalStyles.taskItemButtons}>
+                    <PButton
+                      mode="contained-tonal"
+                      onPress={() => onClickTaskHandler(task)}
+                    >
+                      {task.done ? "Para fazer" : "Concluir"}
+                    </PButton>
+                    <PButton
+                      mode="contained-tonal"
+                      onPress={() => onRemoveTaskHandler(task)}
+                    >
+                      Remover
+                    </PButton>
+                  </View>
                 </View>
-              </View>
+              </Pressable>
             );
           })}
         </ScrollView>
